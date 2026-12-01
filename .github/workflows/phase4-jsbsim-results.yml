@@ -1,0 +1,75 @@
+name: Archive verified Phase 4 JSBSim metrics
+on:
+  push:
+    branches: [phase4/reproducibility-20261129]
+    paths: [.github/workflows/phase4-jsbsim-results.yml]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phase4-jsbsim-regenerated-evidence
+          repository: hanusharan/AeroGuard
+          run-id: '46607226848'
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Check archived files and export historical comparisons
+        run: |
+          (cd evidence && sha256sum -c SHA256SUMS)
+          out=reports/phase4_recovery_20261201
+          cp evidence/results/jsbsim.json "$out/jsbsim_regenerated.json"
+          cp evidence/results/item50.json "$out/item50_regenerated.json"
+          cp evidence/data/JSB/feasibility.json "$out/jsbsim_feasibility.json"
+          cp evidence/data/JSB/envelope.json "$out/jsbsim_envelope.json"
+          cp evidence/SHA256SUMS "$out/jsbsim_files_SHA256SUMS.txt"
+          python - <<'PY'
+          import csv
+          import json
+          import math
+          from pathlib import Path
+          source = Path("outputs/phase4/run_20261015T152932Z")
+          target = Path("reports/phase4_recovery_20261201")
+          def walk(x, y, p):
+              if isinstance(x, dict) and isinstance(y, dict):
+                  for key in sorted(x.keys() | y.keys()):
+                      yield from walk(x.get(key), y.get(key), f"{p}/{key}")
+              elif isinstance(x, list) and isinstance(y, list) and len(x) == len(y):
+                  for i, (a, b) in enumerate(zip(x, y)):
+                      yield from walk(a, b, f"{p}/{i}")
+              elif type(x) in (float, int) and type(y) in (float, int):
+                  if not (math.isclose(x, y, rel_tol=1e-9, abs_tol=1e-12)
+                          or (math.isnan(x) and math.isnan(y))):
+                      yield (p, x, y, y - x)
+              elif x != y:
+                  yield (p, x, y, "")
+          with (target / "jsbsim_and_item50_discrepancies.csv").open("w") as f:
+              writer = csv.writer(f)
+              writer.writerow(("path", "historical", "regenerated", "regenerated_minus_historical"))
+              for section in ("jsbsim", "item50"):
+                  archived = json.loads((source / f"{section}.json").read_text())
+                  fresh = json.loads((target / f"{section}_regenerated.json").read_text())
+                  writer.writerows(walk(archived, fresh, section))
+          PY
+      - name: Attach metrics and checksums to the existing evidence branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/phase4_recovery_20261201/
+          git commit -m 'Record regenerated JSBSim measurements and historical discrepancies'
+          for attempt in 1 2 3; do
+            git fetch origin refs/heads/phase4/reproducibility-20261129
+            git rebase FETCH_HEAD
+            if git push origin HEAD:refs/heads/phase4/reproducibility-20261129; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
