@@ -35,12 +35,23 @@ jobs:
           python scripts/phase4_generate.py replay/data D0 4 2>&1 | tee replay/logs/D0.log
           python scripts/phase4_generate.py replay/data D1 4 2>&1 | tee replay/logs/D1.log
           python scripts/phase4_generate_jsbsim.py replay/data 2>&1 | tee replay/logs/JSB.log
+          python -c 'import runpy, sys; from phase4 import DATA_SEEDS; DATA_SEEDS["D2"] = 20261201; sys.argv = ["scripts/phase4_generate.py", "replay/data", "D2", "4"]; runpy.run_path(sys.argv[0], run_name="__main__")' 2>&1 | tee replay/logs/D2.log
       - name: Recompute frozen results
         run: |
           python scripts/run_phase4.py replay/data replay/results primary 2>&1 | tee replay/logs/primary.log
-          python scripts/run_phase4.py replay/data replay/results jsbsim 2>&1 | tee replay/logs/jsbsim.log
-          python scripts/run_phase4.py replay/data replay/results robust 2>&1 | tee replay/logs/robust.log
+          python experiments/phase4_recovery/verify_and_archive.py jsbsim replay/data replay/results 2>&1 | tee replay/logs/jsbsim.log
+          python experiments/phase4_recovery/verify_and_archive.py robust replay/data replay/results 2>&1 | tee replay/logs/robust.log
           python scripts/phase4_item50.py replay/results/item50.json 2>&1 | tee replay/logs/item50.log
+      - name: Evaluate first events on the fresh seed
+        if: always() && !cancelled()
+        run: |
+          test -f replay/data/D2/envelopes.json
+          python experiments/phase4_recovery/additional_evaluation.py replay/data replay/additional 2>&1 | tee replay/logs/additional.log
+      - name: Compare with the historical run
+        if: always() && !cancelled()
+        run: |
+          mkdir -p replay/results
+          python experiments/phase4_recovery/verify_and_archive.py compare replay/data replay/results
       - name: Run regression selection
         if: always()
         run: |
