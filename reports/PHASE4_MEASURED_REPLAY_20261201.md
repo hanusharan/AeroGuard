@@ -1,6 +1,6 @@
-# Phase 4 measured replay checkpoint — 2026-12-01
+# Phase 4 evidence recovery and additional evaluation — 2026-12-01
 
-Status at 13:56 India time: D0, D1 and the exploratory D2 datasets were regenerated, the local primary replay finished, and the additional evaluation finished. The robustness and JSBSim replay jobs are still underway. This note records new measurements without editing the published manuscript, dashboard, author statement, source experiment protocol or original result directory.
+Completed: regenerated D0, D1 and exploratory D2 data, replayed original primary, JSBSim, reference and robustness analyses, evaluated first-event warning performance, and ran all regression tests. This note records new measurements without editing the published manuscript, dashboard, author statement, source experiment protocol or original result directory.
 
 ## Evidence recovered and environment
 
@@ -52,6 +52,27 @@ The Python 3.13/Linux replay completed successfully using JSBSim 1.3.2. The c172
 
 Six numeric values differed beyond the comparison tolerance. All five Item 50 comparisons agreed within tolerance and preserve the recorded source limitations. The archive includes the panels, metadata, 10 cross-simulator fits, 10 native fits, prediction and event records, diagnostics and a verified per-file checksum manifest. The [GitHub artifact](https://github.com/hanusharan/AeroGuard/actions/runs/46607226848/artifacts/15468631184) is 1,385,721,189 bytes and expires March 1, 2027. Its ZIP SHA-256 is `f4ce8090e8397149bb66b61634375181e12b7f91e18162a2693fc758c5771b65`.
 
-## In progress
+## Robustness replay
 
-Local robustness with retained fitted models, row scores and event tables. The Python package registry download was blocked on the laptop, so JSBSim 1.3.2 is running on GitHub Actions with Python 3.13. The workflow has installed the pinned dependency successfully. The individual replay runs are [46604688383](https://github.com/hanusharan/AeroGuard/actions/runs/46604688383) and [46605251819](https://github.com/hanusharan/AeroGuard/actions/runs/46605251819).
+All 20 seed-and-partition combinations completed. The [run matrix](phase4_recovery_20261201/robustness_runs_regenerated.csv) has 40 distinct rows (IDH and OOD for every run). All 45 newly fitted robustness models, 120 scored panels, 120 event tables, and the prediction index were retained and verified in three local archive parts. Primary P0/D0 fitted models and predictions are in the primary archives. The resume reused complete files from the interrupted execution of this same replay. Two of the D1/P1 seeds used three worker threads during fitting; the other fits used four. Sources used to resume from scratch were matched by Git blob ID, with the original protocol SHA-256 rechecked at entry.
+
+| Claim | Group | Historical favorable signs | Replay favorable signs | Replay primary difference [95% CI] | Historical → replay verdict |
+|---|---|---:|---:|---|---|
+| K1 Temporal PR-AUC > instantaneous | IDH | 20/20 | 20/20 | +0.03625 [+0.02637, +0.04609] | persists → persists |
+| K1 Temporal PR-AUC > instantaneous | OOD | 20/20 | 20/20 | +0.04749 [+0.03504, +0.06025] | persists → persists |
+| K2 Higher temporal median lead | IDH | 9/20 | 10/20 | −1.540 s [−2.500, −0.460] | not supported → fragile |
+| K2 Higher temporal median lead | OOD | 9/20 | 8/20 | −0.725 s [−2.230, −0.390] | not supported → not supported |
+| K3 Temporal event recall ≥ AoA rule | IDH | 14/20 | 15/20 | −0.00495 [−0.01571, 0.00000] | fragile → fragile |
+| K3 Temporal event recall ≥ AoA rule | OOD | 2/20 | 3/20 | −0.01812 [−0.03611, −0.00369] | not supported → not supported |
+| K4 Stall margin improves PR-AUC | OOD | 20/20 | 20/20 | +0.00502 [−0.000032, +0.00973] | persists → fragile |
+
+The frozen runner uses the fallback label “fragile” when at least half the signs agree and the persistence gate fails. This explains the K4 label even with 20/20 positive signs. The IDH lead-time result crossed the 50% sign-count boundary while the primary interval still favored the instantaneous model at the historical operating-point selection rule.
+
+## Evidence index and limitations
+
+- [All historical differences](phase4_recovery_20261201/all_historical_discrepancies.csv) includes 3,329 field-level differences at relative tolerance 1e-9 and absolute tolerance 1e-12: 2,989 primary JSON fields, 84 per-configuration CSV fields, 22 robustness summary fields, 228 robustness matrix fields, and six JSBSim values. The fields include thresholds, point metrics, interval endpoints, and nested diagnostics. They are correlated comparisons, so this count should not be read as the number of independent findings. Item 50 matched byte-for-byte.
+- [Measured results and regression records](phase4_recovery_20261201/) include the complete primary and JSBSim metrics, all fresh-seed operating points and intervals, the full robustness matrix, preliminary test failures and completed regression results.
+- The local D0, D1, D2, primary and D2 evaluation ZIPs have a [ZIP manifest](phase4_recovery_20261201/local_archive_SHA256SUMS.txt) and a [273-file manifest](phase4_recovery_20261201/local_files_SHA256SUMS.txt). The three robustness ZIPs have their own [archive manifest](phase4_recovery_20261201/robustness_archive_SHA256SUMS.txt). All local ZIP members were independently rehashed after packaging. The upload of the local bundles to a separate persistent file store failed, so those particular bytes are available as local ZIPs. The GitHub JSBSim archive was uploaded and verified against its internal manifest on a separate job.
+- Original per-row historical files were unavailable. The local and JSBSim replays used Python 3.12/macOS and Python 3.13/Linux respectively. The original report did not record a complete environment, so small differences cannot be attributed uniquely to a runtime component. The replay validates software behavior under the stated simulation assumptions and supplies no real-flight validation.
+- All repository writes went to the existing `phase4/reproducibility-20261129` branch. Published and previous-phase paths were preserved. Manuscript revision and peer review have not begun.
+
