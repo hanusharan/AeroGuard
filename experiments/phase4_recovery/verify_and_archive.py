@@ -13,10 +13,38 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from phase4 import metrics, models
+from phase4 import FROZEN_THRESHOLD, PROTOCOL_RELPATH, PROTOCOL_SHA256, configs, metrics, models
 from scripts import run_phase4
 
 HISTORICAL = ROOT / "outputs/phase4/run_20261015T152932Z"
+
+
+def index_primary(data, output):
+    """Attach stable trajectory/time/label keys and event records to the frozen runner's score arrays."""
+    recorded = json.loads((output / "primary.json").read_text())
+    design, panel, _ = run_phase4.load_seed(data, "D0")
+    pops, _ = run_phase4.populations(panel, configs.partition(design, "P0"))
+    del panel, _
+    records = data / "primary_records"
+    records.mkdir(exist_ok=True)
+    thresholds = recorded["thresholds"]
+    for group, pop in pops.items():
+        index = pop[["trajectory_id", "config_id", "time", "is_unsafe", "future_stall_5s"]]
+        index.to_parquet(records / f"rows_{group}.parquet", index=False)
+        traj, t, unsafe = (index[key].to_numpy() for key in ("trajectory_id", "time", "is_unsafe"))
+        with np.load(data / f"scores_P0_D0_{group}.npz") as scores:
+            for name in scores.files:
+                score = scores[name]
+                if len(score) != len(index):
+                    raise ValueError(f"Score and row index lengths differ for {group}/{name}")
+                if name == "F_v03":
+                    threshold = FROZEN_THRESHOLD
+                else:
+                    key = name if "|" in name or name in run_phase4.RULES else f"{name}|{run_phase4.PRIMARY_SEED}"
+                    threshold = thresholds[key]
+                event = metrics.event_table(traj, t, unsafe, score, threshold)
+                suffix = name.replace("|", "_")
+                event.to_csv(records / f"events_{group}_{suffix}.csv", index=False)
 
 
 def replay(stage, data, output):
@@ -104,12 +132,16 @@ def compare(output):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=("primary", "jsbsim", "robust", "compare"))
+    parser.add_argument("stage", choices=("primary", "index-primary", "jsbsim", "robust", "compare"))
     parser.add_argument("data", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
+    if models.sha256(ROOT / PROTOCOL_RELPATH) != PROTOCOL_SHA256:
+        raise SystemExit("Phase 4 protocol hash differs")
     if args.stage == "compare":
         compare(args.output)
+    elif args.stage == "index-primary":
+        index_primary(args.data, args.output)
     else:
         replay(args.stage, args.data, args.output)
 
