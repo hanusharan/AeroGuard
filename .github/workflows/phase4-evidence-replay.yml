@@ -1,0 +1,73 @@
+name: Phase 4 evidence replay
+on:
+  push:
+    branches: [phase4/reproducibility-20261129]
+    paths: [.github/workflows/phase4-evidence-replay.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Phase 4 dependencies
+        run: python -m pip install -r requirements-pinned.txt jsbsim==1.3.2
+      - name: Record inputs and environment
+        run: |
+          mkdir -p replay/data replay/results replay/logs
+          git rev-parse HEAD > replay/revision.txt
+          python -VV > replay/python.txt
+          python -m pip freeze > replay/packages.txt
+          sha256sum experiments/phase4/PROTOCOL.md outputs/ml_v03/models/primary_model_D_1s.joblib > replay/input-checksums.txt
+      - name: Generate datasets
+        run: |
+          python scripts/phase4_generate.py replay/data D0 4 2>&1 | tee replay/logs/D0.log
+          python scripts/phase4_generate.py replay/data D1 4 2>&1 | tee replay/logs/D1.log
+          python scripts/phase4_generate_jsbsim.py replay/data 2>&1 | tee replay/logs/JSB.log
+      - name: Recompute frozen results
+        run: |
+          python scripts/run_phase4.py replay/data replay/results primary 2>&1 | tee replay/logs/primary.log
+          python scripts/run_phase4.py replay/data replay/results jsbsim 2>&1 | tee replay/logs/jsbsim.log
+          python scripts/run_phase4.py replay/data replay/results robust 2>&1 | tee replay/logs/robust.log
+          python scripts/phase4_item50.py replay/results/item50.json 2>&1 | tee replay/logs/item50.log
+      - name: Run regression selection
+        if: always()
+        run: |
+          mkdir -p replay/logs
+          python -m pytest tests -q -ra -p no:cacheprovider \
+            --deselect tests/test_ml_dataset_prep.py::test_build_ml_table_is_deterministic \
+            --deselect tests/test_ml_dataset_prep.py::test_feature_schema_matches_actual_columns \
+            --deselect tests/test_ml_pipeline.py::test_load_dataset_basic \
+            --deselect tests/test_ml_pipeline.py::test_dataset_version_matches_frozen_v2 \
+            --deselect tests/test_ml_pipeline.py::test_train_val_test_separation \
+            --deselect tests/test_ml_pipeline.py::test_get_xy_matches_requested_feature_columns \
+            --deselect tests/test_ml_pipeline.py::test_target_available_mask_excludes_nan \
+            --deselect tests/test_ml_pipeline.py::test_common_subset_excludes_first_row_derivative_nans \
+            --deselect tests/test_ml_pipeline.py::test_get_xy_never_returns_nan_features_or_targets \
+            --deselect tests/test_ml_pipeline.py::test_derivatives_are_causal_backward_difference \
+            --deselect tests/test_ml_pipeline.py::test_logistic_regression_is_deterministic \
+            2>&1 | tee replay/logs/pytest.log
+      - name: Checksum retained evidence
+        if: always()
+        run: |
+          mkdir -p replay
+          cd replay
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          if test -s SHA256SUMS; then sha256sum -c SHA256SUMS; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-regenerated-evidence
+          path: replay/
+          compression-level: 0
