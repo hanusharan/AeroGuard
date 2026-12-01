@@ -36,7 +36,21 @@ At the 30-episode validation budget, the OOD temporal and instantaneous models a
 
 ## Regression checks so far
 
-The focused suite passed 20/20. An initial run with only a subset of older test data produced 346 passed, 8 skipped, 2 failed and 6 setup errors. One failure was the intentional Phase 3 clean-tree check in the fixture-populated checkout. The other failure and all setup errors needed the old prepared ML train/validation/test parquet fixtures. The clean CI-selection run gave 333 passed, 11 skipped, 11 deselected, one failure and six setup errors from those missing fixtures. The latter seven cases all passed in a separate 13/13 baseline run after linking the original prepared fixture files. Full fixture-backed regression results are pending at this checkpoint.
+The focused suite passed 20/20. An initial run with only a subset of older test data produced 346 passed, 8 skipped, 2 failed and 6 setup errors. One failure was the intentional Phase 3 clean-tree check in the fixture-populated checkout. The other failure and all setup errors needed the old prepared ML train/validation/test parquet fixtures. The clean CI-selection run gave 333 passed, 11 skipped, 11 deselected, one failure and six setup errors from those missing fixtures. The latter seven cases all passed in a separate 13/13 baseline run after linking the original prepared fixture files. With all needed fixtures, 361 tests passed. The sole intentionally isolated clean-tree assertion passed separately on an empty data tree, giving 362 tests passed across the two runs.
+
+
+## JSBSim and reference replay
+
+The Python 3.13/Linux replay completed successfully using JSBSim 1.3.2. The c172p met all four feasibility checks. The trajectory and row denominators matched the original: 1,000 simulations, 906 usable trajectories and 768,056 rows overall, with 128 usable test trajectories, 105,222 test rows and 30 events. Stall, gradual, and normal crossing rates were 32.00%, 28.52%, and 1.87%.
+
+| Test model | Historical → replay PR-AUC | Replay event recall | Replay median lead | Replay false-warning episodes/hour |
+|---|---:|---:|---:|---:|
+| Cross-simulator X_D | 0.780200292 → 0.780200301 | 30/30 | 1.20 s | 47.96 |
+| Cross-simulator X_D without stall margin | 0.783431375 → 0.783431375 | 30/30 | 1.20 s | 41.11 |
+| AoA rule | 0.749806743 → 0.749806743 | 30/30 | 0.44 s | 6.85 |
+| JSBSim-native X_D | 0.936886070 → 0.936886070 | 30/30 | 4.79 s | 95.91 |
+
+Six numeric values differed beyond the comparison tolerance. All five Item 50 comparisons agreed within tolerance and preserve the recorded source limitations. The archive includes the panels, metadata, 10 cross-simulator fits, 10 native fits, prediction and event records, diagnostics and a verified per-file checksum manifest. The [GitHub artifact](https://github.com/hanusharan/AeroGuard/actions/runs/46607226848/artifacts/15468631184) is 1,385,721,189 bytes and expires March 1, 2027. Its ZIP SHA-256 is `f4ce8090e8397149bb66b61634375181e12b7f91e18162a2693fc758c5771b65`.
 
 ## In progress
 
