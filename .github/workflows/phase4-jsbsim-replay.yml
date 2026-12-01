@@ -1,0 +1,69 @@
+name: Phase 4 JSBSim replay
+on:
+  push:
+    branches: [phase4/reproducibility-20261129]
+    paths: [.github/workflows/phase4-jsbsim-replay.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  jsbsim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install original protocol dependencies
+        run: python -m pip install -r requirements-pinned.txt jsbsim==1.3.2
+      - name: Prepare both simulators
+        run: |
+          mkdir -p replay/data replay/results replay/logs
+          git rev-parse HEAD > replay/revision.txt
+          python -VV > replay/python.txt
+          python -m pip freeze > replay/packages.txt
+          sha256sum experiments/phase4/PROTOCOL.md outputs/ml_v03/models/primary_model_D_1s.joblib > replay/input-checksums.txt
+          python scripts/phase4_generate_jsbsim.py replay/data 2>&1 | tee replay/logs/generate-JSB.log
+          python scripts/phase4_item50.py replay/results/item50.json 2>&1 | tee replay/logs/item50.log
+          python scripts/phase4_generate.py replay/data D0 4 2>&1 | tee replay/logs/generate-D0.log
+      - name: Fit only the frozen cross-simulator models and replay JSBSim
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import joblib
+          from phase4 import MODEL_SEEDS
+          from phase4 import configs, models
+          from scripts.run_phase4 import load_seed, populations
+          data = Path("replay/data")
+          cfgs, rows, _ = load_seed(data, "D0")
+          _, fit = populations(rows, configs.partition(cfgs, "P0"))
+          del rows, _
+          modeldir = data / "models_P0_D0"
+          modeldir.mkdir()
+          joblib.dump(models.fit_rules(fit["train"], fit["val"]), modeldir / "rules.joblib")
+          for name in ("X_D", "X_D_noSM"):
+              for seed in MODEL_SEEDS:
+                  fitted = models.fit_rf(name, fit["train"], fit["val"], seed, n_jobs=4)
+                  joblib.dump(fitted, modeldir / f"{name}_{seed}.joblib")
+                  print(name, seed, fitted["threshold"], flush=True)
+          PY
+          python experiments/phase4_recovery/verify_and_archive.py jsbsim replay/data replay/results 2>&1 | tee replay/logs/jsbsim.log
+      - name: Checksum retained evidence
+        if: always()
+        run: |
+          mkdir -p replay
+          cd replay
+          find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          if test -s SHA256SUMS; then sha256sum -c SHA256SUMS; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-jsbsim-regenerated-evidence
+          path: replay/
+          compression-level: 0
