@@ -1,0 +1,327 @@
+{
+ "c172p": {
+  "model": "c172p",
+  "F1": {
+   "pass": true,
+   "function": "aero/coefficient/CLwbh",
+   "alpha_peak_rad": 0.28,
+   "cl_max_table": 1.47,
+   "alpha_range_rad": [
+    -0.09,
+    0.36
+   ],
+   "reason": "peak strictly inside the table"
+  },
+  "F2": {
+   "pass": true,
+   "v_stall_m_s": 25.473977694244137,
+   "probe_speeds_m_s": [
+    33.11617100251738,
+    36.68252787971156,
+    40.24888475690574,
+    43.81524163409991,
+    47.381598511294094,
+    50.947955388488275
+   ],
+   "trim_ok": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "F3": {
+   "pass": true,
+   "max_alpha_rad": 0.7309788582849642,
+   "termination_reason": "completed_normally",
+   "crossed": true,
+   "max_abs_bank_deg_before_end": null,
+   "n_steps": 2001
+  },
+  "F4": {
+   "pass": true,
+   "properties": [
+    "velocities/vt-fps",
+    "aero/alpha-rad",
+    "attitude/theta-rad",
+    "flight-path/gamma-rad",
+    "position/h-agl-ft",
+    "velocities/q-rad_sec",
+    "fcs/elevator-pos-rad",
+    "attitude/phi-rad",
+    "aero/beta-rad"
+   ],
+   "mapping": {
+    "V": "velocities/vt-fps x 0.3048 (true airspeed, no wind)",
+    "alpha": "aero/alpha-rad",
+    "theta": "attitude/theta-rad",
+    "gamma": "flight-path/gamma-rad",
+    "altitude": "position/h-agl-ft x 0.3048",
+    "pitch_rate": "velocities/q-rad_sec (body axis)",
+    "elevator": "-fcs/elevator-pos-rad (sign flipped: AeroGuard positive = nose up); not a model input",
+    "throttle": "fcs/throttle-cmd-norm; not a model input"
+   }
+  },
+  "suitable": true
+ },
+ "c172x": {
+  "model": "c172x",
+  "F1": {
+   "pass": true,
+   "function": "aero/coefficient/CLwbh",
+   "alpha_peak_rad": 0.28,
+   "cl_max_table": 1.47,
+   "alpha_range_rad": [
+    -0.09,
+    0.36
+   ],
+   "reason": "peak strictly inside the table"
+  },
+  "F2": {
+   "pass": true,
+   "v_stall_m_s": 29.257935622244716,
+   "probe_speeds_m_s": [
+    38.035316308918134,
+    42.13142729603239,
+    46.22753828314665,
+    50.32364927026091,
+    54.41976025737517,
+    58.51587124448943
+   ],
+   "trim_ok": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "F3": {
+   "pass": false,
+   "max_alpha_rad": 0.18172944271023733,
+   "termination_reason": "validity_envelope_gamma_exceeded",
+   "crossed": false,
+   "max_abs_bank_deg_before_end": null,
+   "n_steps": 539
+  },
+  "F4": {
+   "pass": true,
+   "properties": [
+    "velocities/vt-fps",
+    "aero/alpha-rad",
+    "attitude/theta-rad",
+    "flight-path/gamma-rad",
+    "position/h-agl-ft",
+    "velocities/q-rad_sec",
+    "fcs/elevator-pos-rad",
+    "attitude/phi-rad",
+    "aero/beta-rad"
+   ],
+   "mapping": {
+    "V": "velocities/vt-fps x 0.3048 (true airspeed, no wind)",
+    "alpha": "aero/alpha-rad",
+    "theta": "attitude/theta-rad",
+    "gamma": "flight-path/gamma-rad",
+    "altitude": "position/h-agl-ft x 0.3048",
+    "pitch_rate": "velocities/q-rad_sec (body axis)",
+    "elevator": "-fcs/elevator-pos-rad (sign flipped: AeroGuard positive = nose up); not a model input",
+    "throttle": "fcs/throttle-cmd-norm; not a model input"
+   }
+  },
+  "suitable": false
+ },
+ "pa28": {
+  "model": "pa28",
+  "F1": {
+   "pass": true,
+   "function": "aero/coefficient/CLwbh",
+   "alpha_peak_rad": 0.314,
+   "cl_max_table": 1.911,
+   "alpha_range_rad": [
+    -0.175,
+    0.349
+   ],
+   "reason": "peak strictly inside the table"
+  },
+  "F2": {
+   "pass": false,
+   "v_stall_m_s": 23.91076060731018,
+   "probe_speeds_m_s": [
+    31.083988789503234,
+    34.43149527452666,
+    37.779001759550084,
+    41.12650824457351,
+    44.47401472959693,
+    47.82152121462036
+   ],
+   "trim_ok": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  "F3": {
+   "pass": false
+  },
+  "F4": {
+   "pass": true,
+   "properties": [
+    "velocities/vt-fps",
+    "aero/alpha-rad",
+    "attitude/theta-rad",
+    "flight-path/gamma-rad",
+    "position/h-agl-ft",
+    "velocities/q-rad_sec",
+    "fcs/elevator-pos-rad",
+    "attitude/phi-rad",
+    "aero/beta-rad"
+   ],
+   "mapping": {
+    "V": "velocities/vt-fps x 0.3048 (true airspeed, no wind)",
+    "alpha": "aero/alpha-rad",
+    "theta": "attitude/theta-rad",
+    "gamma": "flight-path/gamma-rad",
+    "altitude": "position/h-agl-ft x 0.3048",
+    "pitch_rate": "velocities/q-rad_sec (body axis)",
+    "elevator": "-fcs/elevator-pos-rad (sign flipped: AeroGuard positive = nose up); not a model input",
+    "throttle": "fcs/throttle-cmd-norm; not a model input"
+   }
+  },
+  "suitable": false
+ },
+ "c182": {
+  "model": "c182",
+  "F1": {
+   "pass": true,
+   "function": "aero/coefficient/CLalpha",
+   "alpha_peak_rad": 0.28,
+   "cl_max_table": 1.159,
+   "alpha_range_rad": [
+    -0.09,
+    0.36
+   ],
+   "reason": "peak strictly inside the table"
+  },
+  "F2": {
+   "pass": true,
+   "v_stall_m_s": 31.593825306853645,
+   "probe_speeds_m_s": [
+    41.07197289890974,
+    45.49510844186925,
+    49.91824398482876,
+    54.34137952778827,
+    58.76451507074778,
+    63.18765061370729
+   ],
+   "trim_ok": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "F3": {
+   "pass": false,
+   "max_alpha_rad": 0.267599859928124,
+   "termination_reason": "validity_envelope_bank_exceeded",
+   "crossed": false,
+   "max_abs_bank_deg_before_end": null,
+   "n_steps": 505
+  },
+  "F4": {
+   "pass": true,
+   "properties": [
+    "velocities/vt-fps",
+    "aero/alpha-rad",
+    "attitude/theta-rad",
+    "flight-path/gamma-rad",
+    "position/h-agl-ft",
+    "velocities/q-rad_sec",
+    "fcs/elevator-pos-rad",
+    "attitude/phi-rad",
+    "aero/beta-rad"
+   ],
+   "mapping": {
+    "V": "velocities/vt-fps x 0.3048 (true airspeed, no wind)",
+    "alpha": "aero/alpha-rad",
+    "theta": "attitude/theta-rad",
+    "gamma": "flight-path/gamma-rad",
+    "altitude": "position/h-agl-ft x 0.3048",
+    "pitch_rate": "velocities/q-rad_sec (body axis)",
+    "elevator": "-fcs/elevator-pos-rad (sign flipped: AeroGuard positive = nose up); not a model input",
+    "throttle": "fcs/throttle-cmd-norm; not a model input"
+   }
+  },
+  "suitable": false
+ },
+ "c310": {
+  "model": "c310",
+  "F1": {
+   "pass": true,
+   "function": "aero/coefficient/CLalpha",
+   "alpha_peak_rad": -2.356,
+   "cl_max_table": 0.97,
+   "alpha_range_rad": [
+    -3.1416,
+    3.14159
+   ],
+   "reason": "peak strictly inside the table"
+  },
+  "F2": {
+   "pass": false,
+   "v_stall_m_s": 47.565368763028246,
+   "probe_speeds_m_s": [
+    61.83497939193672,
+    68.49413101876067,
+    75.15328264558464,
+    81.81243427240858,
+    88.47158589923254,
+    95.13073752605649
+   ],
+   "trim_ok": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "F3": {
+   "pass": false
+  },
+  "F4": {
+   "pass": true,
+   "properties": [
+    "velocities/vt-fps",
+    "aero/alpha-rad",
+    "attitude/theta-rad",
+    "flight-path/gamma-rad",
+    "position/h-agl-ft",
+    "velocities/q-rad_sec",
+    "fcs/elevator-pos-rad",
+    "attitude/phi-rad",
+    "aero/beta-rad"
+   ],
+   "mapping": {
+    "V": "velocities/vt-fps x 0.3048 (true airspeed, no wind)",
+    "alpha": "aero/alpha-rad",
+    "theta": "attitude/theta-rad",
+    "gamma": "flight-path/gamma-rad",
+    "altitude": "position/h-agl-ft x 0.3048",
+    "pitch_rate": "velocities/q-rad_sec (body axis)",
+    "elevator": "-fcs/elevator-pos-rad (sign flipped: AeroGuard positive = nose up); not a model input",
+    "throttle": "fcs/throttle-cmd-norm; not a model input"
+   }
+  },
+  "suitable": false
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "model": "c172p",
+ "alpha_at_cl_peak": 0.28,
+ "cl_max_table": 1.47,
+ "v_stall_m_s_at_mid_altitude": 25.473977694244137,
+ "v0_lo": 29.235304248477746,
+ "v0_hi_uncapped": 73.08826062119437,
+ "v0_hi": 68.73393532720719,
+ "gain": 1.0,
+ "lateral_gains": {
+  "k_phi": 4.0,
+  "k_p": 1.0,
+  "k_beta": 3.0
+ },
+ "bank_max_deg": 30.0,
+ "n_usable_rows": 768056,
+ "seed": 20261017,
+ "counts": {
+  "normal": 267,
+  "stall": 200,
+  "gradual_approach_v3": 533
+ }
+}
