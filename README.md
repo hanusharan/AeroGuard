@@ -1,3 +1,6 @@
+> **December 16 research update** · [Current exploratory manuscript](revision2/Manuscript.md) · [Build record and seven-day checklist](revision2/Review.md)  
+> The material below predates the controlled continuation study. Historical results and plans are preserved. The new diagnostic forest showed no ranking advantage over the simple forecasts in that study.
+
 # AeroGuard
 
 [![Live dashboard](https://img.shields.io/badge/live%20dashboard-open-2ea44f)](https://hanusharan.github.io/AeroGuard/)
