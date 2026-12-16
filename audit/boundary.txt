@@ -1,0 +1,14 @@
+default peak deg 16.068034017008504
+12.4 1.44978 False
+14 1.60051 False
+14.4 1.63337 False
+16 1.73602 False
+16.4 1.73415 True
+18 1.67115 True
+20 1.51416 True
+common rows 284754
+boundary_deg  crossings  additional  median_advance_s  positive_rows  changed_rows       AP
+    original         61           0              0.00          12250             0 0.630046
+          14         78          17              0.18          15807          3557 0.628861
+        14.4         74          13              0.14          14360          2110 0.657036
+          16         62           1              0.01          12728           478 0.652191
