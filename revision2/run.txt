@@ -1,0 +1,23 @@
+16 December 2026 | Python 3.12.16 | NumPy 2.3.5 | python -m revision2.checks
+Selected source files retrieved at the December 7 draft branch. Exploratory engineering checks only.
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.805s
+
+OK
+IDH pr_auc M_A positive / total, min, max: 4 4 0.026223901931661797 0.04085902095636984
+IDH recall R_AoA positive / total, min, max: 0 4 -0.02777777777777779 0.0
+OOD pr_auc M_A positive / total, min, max: 6 6 0.028104993774796805 0.08067412462126156
+OOD recall R_AoA positive / total, min, max: 0 6 -0.04878048780487809 0.0
+alpha*, alpha, rate, linear excess (rad, rad/s): 0.28044009791924895 0.06850491063250425 -4.163336342344337e-15 -0.21193518728674476
+hold (excess rad, first s): (-0.21193518728674474, None)
+1 deg added: (-0.1728578767192781, None)
+2 deg added: (-0.13027441985373428, None)
+3 deg added: (-0.08419607809020879, None)
+4 deg added: (-0.03351812292955858, None)
+5 deg added: (0.02972003732953865, 4.63)
+6 deg added: (0.13646240192523118, 3.73)
+7 deg added: (0.2700051142978789, 2.71)
+8 deg added: (0.3968545765434828, 1.34)
+9 deg added: (0.43703189457688585, 0.81)
+10 deg added: (0.45390652335226855, 0.66)
