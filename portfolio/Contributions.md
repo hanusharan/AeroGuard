@@ -1,24 +1,13 @@
-# Contribution record | Draft for author verification
+# Author contributions and AI assistance
 
-**Project owner:** Bulusu Hanu Sharan  
-**Scope:** Historical AeroGuard and the 2.0 simulation studies
+## Original AeroGuard study
 
-The project owner reports originating the research question and initiating AeroGuard. He reports that Claude Code performed the original software development. The [historical provenance record](../PROVENANCE.md) describes the calibration work. The repository does not establish a complete task-by-task allocation of experimental decisions, analysis or original writing.
+Bulusu Hanu Sharan conceived AeroGuard, formulated the research question and designed the original methodology. He evaluated and interpreted the experimental results and wrote the original manuscript with assistance from Claude. Claude Code implemented the research software and built the project website.
 
-ChatGPT reviewed the existing materials, designed and implemented follow-up experiments, executed simulations and statistical analyses, checked numerical outputs, produced figures, prepared evidence bundles and drafted revision text, this portfolio and this disclosure. These activities include the controlled continuation experiments, primary D0 refit, physics comparisons, timing tests, external reference checks and boundary sensitivity study. Checks performed within the same AI-assisted workflow do not establish independent replication.
+## AeroGuard 2.0 revision
 
-The owner sought external feedback. Informal comments do not establish supervision, endorsement, authorship or formal peer review. No institutional sponsorship is claimed.
+Sharan sought feedback from researchers and directed the revision toward testing the assumptions behind the original results. He prioritized comparisons with physics-based forecasts, the effect of future control inputs and the limits of the simulated data.
 
-## Before signing a final statement
+At Sharan’s direction, ChatGPT designed and implemented follow-up experiments, ran simulations and statistical analyses, and prepared figures and draft revisions. This work included the [historical model comparison](../audit/README.md), [controlled experiments](../study2/README.md) and [aerodynamic reference checks](../audit/Aerodynamics.md). ChatGPT also helped prepare the evidence archive, research portfolio and this statement.
 
-The author should verify or correct the account above. Add named personal contributions only where supported. Link dated notes, calculations or code where appropriate. Distinguish directing a task, implementing it, reproducing it and understanding it. Do not infer one from another.
-
-| Claim to verify | Evidence to consult |
-|---|---|
-| Origin of the question | Earliest notes, project description or dated correspondence |
-| Decisions made personally | Notebook entry stating alternatives, rationale and outcome |
-| Code or calculations performed personally | Specific diff, working calculation or recorded rerun |
-| AI involvement in prose and analysis | Draft history, tool records and the methods actually used |
-| Final review | Version reviewed, corrections made and actual approval date |
-
-No personal implementation, independent verification or final approval has been added on the author's behalf. Keep a copy of this disclosure with each released version and update it when responsibilities change.
+The external feedback was informal. The AI-assisted checks do not constitute independent replication or formal peer review.
