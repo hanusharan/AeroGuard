@@ -1,0 +1,13 @@
+3.12.16 2.3.5 1.8.0 rejected 0
+train positives 47
+discordant 58
+minimum errors 58
+positives, AP angle linear held forest
+35 [0.998456, 1.0, 1.0, 0.997744]
+0 undefined
+58 [0.975655, 0.97015, 0.972162, 0.929406]
+93 [0.637951, 0.636252, 0.637075, 0.61968]
+2000 paired percentile intervals, forest minus angle, linear, held
+[[-0.03085953 -0.02821962 -0.02935308]
+ [-0.00959422 -0.00828496 -0.0089635 ]]
+50fac9f9a20a80ab71259b3e34b94afd5ac6990d5e35670815e2efc9579f817b  continuations.csv
