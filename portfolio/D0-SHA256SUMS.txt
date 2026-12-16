@@ -1,0 +1,3 @@
+755488ef52ab0140df45a59f03503e99a984171ed906b3596791ef6e606919d3  AeroGuard-D0-TrainingConfigs.zip
+cd0d72e615d825fcc205c632e53d31f8ac9f22c8fb0df2ea3533a1b1ea72b937  AeroGuard-D0-TestConfigs.zip
+696e0b141f3ad021a3b9ca1134987cdbf29b33921f12c76bf94d24ed9151a44a  AeroGuard-D0-Model.zip
