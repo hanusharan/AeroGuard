@@ -108,9 +108,15 @@ For H integration steps, the held forecast requires four derivative evaluations 
 
 A published NACA 2412 section summary at Reynolds number 3.1 million gives a peak lift coefficient of 1.61. The default model peaks at 1.736. Earlier approximate readings of a separate wind-tunnel study suggest larger deviations at high angles. A section measurement cannot validate a whole-aircraft polar. Substituting the Cessna 172R reference mass and area into the model's one-g speed equation gave 48.95 knots, compared with handbook values of 51–52 KCAS. The model omits the center-of-gravity dependence represented in the manual. Sources, conditions and limitations appear in the [external comparison](../audit/Aerodynamics.md) [11].
 
+### How sensitive are the results to the boundary?
+
+The wind-tunnel report [11] describes stall at nominal 14° and post-stall flow at nominal 16°. The model still places 16° below its 16.068° peak. The report separately gives flow measurements at 16.4°, which lies above the model peak. These observations concern a section under specific test conditions. They do not identify a universal stall angle.
+
+We therefore repeated the labeling calculation on all 300 simulated reference trajectories without changing the dynamics or retraining. Lowering the crossing threshold to 14° increased the number of histories with a crossing from 61 to 78. On 284,754 common pre-crossing rows, 3,557 labels changed while forest AP moved from 0.6300 to 0.6289. The similar ranking scores obscure a material change in event counts. Intermediate scenarios and the exact eligibility rules appear in [11]. This exploratory check tests dependence on the outcome definition. It cannot validate the forecast against flight data.
+
 ## 7. Limits and conclusion
 
-The generator uses one aircraft, short histories, an idealized lift curve and abrupt commands. A simulator that systematically misrepresents stall can produce consistent labels and excellent prediction scores. We have no independent measurements here to quantify that error. The model does not resolve flow separation, dynamic stall or uncertainty in real sensors. Flight data with reliable event labels and documented controls would be needed to test transfer.
+The controlled continuation experiment uses one aircraft, short histories, an idealized lift curve and abrupt commands. A simulator that systematically misrepresents stall can produce consistent labels and excellent prediction scores. We lack matched measurements to estimate that error for the modeled aircraft. The model does not resolve flow separation, dynamic stall or uncertainty in real sensors. Flight data with reliable event labels and documented controls would be needed to test transfer.
 
 Training only on holds deliberately exposes the model to a change of policy. Training on a mixture could change the ranking, but it could not distinguish identical histories without additional information. A useful follow-up would compare both training policies on unseen gradual maneuvers, using the original forest and physical scores on the same continuous trajectories. It should report misses, lead and false episodes together at validation-selected operating points.
 
@@ -122,7 +128,7 @@ The simple angle score outperformed the small forest in the pooled continuation 
 
 The project owner reported initiating AeroGuard and stated on 11 December 2026 that Claude performed the original development work. The historical division of intellectual and writing contributions has not been independently established. ChatGPT designed and ran this exploratory experiment, implemented the analysis, checked the saved scores with a second AP calculation and drafted this text. The owner has yet to verify and defend this revision. No independent replication is claimed.
 
-The [build and review record](Review.md) links the test data, code and checks. ChatGPT also implemented and ran the primary historical refit, physics comparison, timing measurements and external reference checks. Original weights and historical results were left unchanged.
+The [build and review record](Review.md) links the test data, code and checks. ChatGPT also implemented and ran the primary historical refit, physics comparison, timing measurements and external reference checks, including the boundary sensitivity analysis. Original weights and historical results were left unchanged.
 
 ## Sources
 
