@@ -1,3 +1,6 @@
+> **December 16 research update** · [Current exploratory manuscript](Manuscript.md) · [Build record and seven-day checklist](Review.md)  
+> The material below predates the controlled continuation study. Historical results and plans are preserved. The new diagnostic forest showed no ranking advantage over the simple forecasts in that study.
+
 # AeroGuard 2.0 · scientific revision record
 
 16 December 2026 · [Working manuscript](Manuscript.md) · [Code](checks.py) · [Run log](run.txt)
