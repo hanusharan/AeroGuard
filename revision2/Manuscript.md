@@ -7,7 +7,7 @@ AI-assisted research draft for author review. Simulation only. No peer review.
 
 ## Abstract
 
-How well can a model predict a crossing of an angle-of-attack boundary when it cannot observe the next control command? We simulated 80 one-second histories and continued each under three elevator commands. In 58 histories, changing the command changed whether the aircraft crossed the boundary within five seconds. When the command stayed fixed, a random forest trained on that condition achieved average precision of 0.998. Across all three equally weighted continuations, it achieved 0.620. Ranking by current absolute angle of attack alone achieved 0.638 on the same pooled sample. The paired difference for the forest minus angle was −0.018 (95% bootstrap interval −0.031 to −0.010). The forest offered no ranking advantage in this small experiment. The comparison isolates a limitation of the data generator. It does not measure operational stall-warning performance.
+How well can a model predict a crossing of an angle-of-attack boundary when it cannot observe the next control command? We simulated 80 one-second histories and continued each under three elevator commands. In 58 histories, changing the command changed whether the aircraft crossed the boundary within five seconds. When the command stayed fixed, a random forest trained on that condition achieved average precision of 0.998. Across all three equally weighted continuations, it achieved 0.620. Ranking by current absolute angle of attack alone achieved 0.638 on the same pooled sample. The paired difference for the forest minus angle was −0.018 (95% bootstrap interval −0.031 to −0.010). The forest offered no ranking advantage in this small experiment. In a separate replay of 6,900 trajectories, a refitted 23-feature forest ranked above three physical scores in all 23 configurations. On unfamiliar configurations its mean lead advantage over held controls was 0.078 s (95% interval −0.134 to 0.278). These contrasting results show why the training policy and evaluation population must be specified. It does not measure operational stall-warning performance.
 
 ## 1. Why vary the next command?
 
@@ -80,7 +80,7 @@ For 58 of 80 histories (72.5%), at least one continuation crossed and at least o
 | Constant rate | −0.0166 | −0.0282 to −0.0083 |
 | Held controls | −0.0174 | −0.0294 to −0.0090 |
 
-All three differences favored simpler scores on this sample. Angle alone requires a single absolute value. Held controls requires 500 integration steps. The forest requires training and evaluation of 100 trees. We measured neither latency nor energy consumption. There is no observed ranking gain here to justify the additional complexity of the forest.
+All three differences favored simpler scores on this sample. Angle alone requires a single absolute value. Held controls requires 500 integration steps. The forest requires training and evaluation of 100 trees. The 100-tree diagnostic model was not timed. Section 6 reports timings for the historical architecture. There is no observed ranking gain here to justify the additional complexity of the forest.
 
 ## 5. Relation to earlier AeroGuard results
 
@@ -90,7 +90,25 @@ A separate [historical replay](../reports/phase4_recovery_20261201/primary_regen
 
 In the JSBSim c172p replay, the transferred forest and angle rule each warned 30 of 30 counted events. The forest produced 47.96 false episodes per simulated hour versus 6.85 for the rule [7]. A second simulator does not establish aerodynamic validity. The [earlier analysis](https://github.com/hanusharan/AeroGuard/blob/54608f7c228384e89bdd3f84744bf37b8346fe2b/revision2/Manuscript.md) documents censoring, repeat events and differences between historical and replayed results. The original raw evidence was incomplete.
 
-## 6. Limits and conclusion
+## 6. Historical model versus physical forecasts
+
+We regenerated the primary Phase 4 D0 sample and refitted the 200-tree M_D model using its original parameters, split and seed. The fit used 560,348 rows. All four evaluation groups matched the previous replay's row counts. Average precision for the original future-unsafe target differed by at most 0.000527. This was a numerical replay with newly fitted weights [10].
+
+We then scored the same four methods on 3,746,824 test rows before first crossing with complete observation windows and valid held-command forecasts. We excluded 777 test rows with invalid rollouts, all negative. This analysis reuses the historical model's training target. The forest did not train directly on the restricted first-crossing population.
+
+![Ranking performance on the common test populations](../audit/ranking.svg)
+
+In the six unfamiliar configurations, AP was 0.6278 for the temporal forest, 0.3370 for held controls, 0.3014 for constant rate and 0.2875 for absolute angle. Using a validation allowance of 30 false starts per simulated hour, the forest warned 203 of 259 eligible first crossings versus 190 for held controls. The achieved rates were 7.94 and 34.90 false starts per simulated hour, respectively. The forest's mean lead including zero for misses was 1.151 s versus 1.073 s. A paired bootstrap of whole trajectories with 2,000 draws gave a difference of 0.078 s (95% interval −0.134 to 0.278). The data support better ranking in these simulations. They leave the lead advantage uncertain.
+
+### Computational cost
+
+For H integration steps, the held forecast requires four derivative evaluations per step. Traversing T trees of maximum depth D requires at most T × D split comparisons per forecast. On one CPU thread with features prepared, the median time for one forecast was 15.08 ms for the forest and 0.108 ms for compiled integration. In batches of 2,048 the corresponding per-row times were 25.86 and 126.68 µs. The forest's single-row median exceeded the 10 ms sampling interval in this implementation. Batch throughput does not establish real-time readiness [10].
+
+### External aerodynamic evidence
+
+A published NACA 2412 section summary at Reynolds number 3.1 million gives a peak lift coefficient of 1.61. The default model peaks at 1.736. Earlier approximate readings of a separate wind-tunnel study suggest larger deviations at high angles. A section measurement cannot validate a whole-aircraft polar. Substituting the Cessna 172R reference mass and area into the model's one-g speed equation gave 48.95 knots, compared with handbook values of 51–52 KCAS. The model omits the center-of-gravity dependence represented in the manual. Sources, conditions and limitations appear in the [external comparison](../audit/Aerodynamics.md) [11].
+
+## 7. Limits and conclusion
 
 The generator uses one aircraft, short histories, an idealized lift curve and abrupt commands. A simulator that systematically misrepresents stall can produce consistent labels and excellent prediction scores. We have no independent measurements here to quantify that error. The model does not resolve flow separation, dynamic stall or uncertainty in real sensors. Flight data with reliable event labels and documented controls would be needed to test transfer.
 
@@ -98,13 +116,13 @@ Training only on holds deliberately exposes the model to a change of policy. Tra
 
 This study provides no evidence for replacing a stall horn, stick shaker or flight-envelope protection. It tested no pilot response, conflicting alert, timing guarantee or fault condition. Repeatable software output would establish none of these properties.
 
-The simplest score ranked the pooled outcomes at least as well as the learned model in this experiment. The clearest result is the count of histories with conflicting outcomes. It shows exactly where an unobserved command changes the answer to a five-second prediction question.
+The simple angle score outperformed the small forest in the pooled continuation experiment. The historical forest ranked first in the primary replay. Both training policy and model specification changed, so these results cannot identify which change explains the difference. The clearest result is the count of histories with conflicting outcomes. It shows exactly where an unobserved command changes the answer to a five-second prediction question.
 
 ## Contributions and reproducibility
 
 The project owner reported initiating AeroGuard and stated on 11 December 2026 that Claude performed the original development work. The historical division of intellectual and writing contributions has not been independently established. ChatGPT designed and ran this exploratory experiment, implemented the analysis, checked the saved scores with a second AP calculation and drafted this text. The owner has yet to verify and defend this revision. No independent replication is claimed.
 
-The [build and review record](Review.md) links the test data, code and checks. No historical model was retrained for this paper.
+The [build and review record](Review.md) links the test data, code and checks. ChatGPT also implemented and ran the primary historical refit, physics comparison, timing measurements and external reference checks. Original weights and historical results were left unchanged.
 
 ## Sources
 
@@ -117,3 +135,5 @@ The [build and review record](Review.md) links the test data, code and checks. N
 7. [Measured replay and D2 results](../reports/PHASE4_MEASURED_REPLAY_20261201.md).
 8. [Frozen protocol](../experiments/phase4/PROTOCOL.md) and [exploratory analysis code](../experiments/phase4_recovery/additional_evaluation.py).
 9. [Configuration CSV](../reports/phase4_recovery_20261201/per_config_regenerated.csv), [check code](checks.py) and [recorded output](run.txt).
+10. [Primary D0 comparison, methods, timings and machine-readable results](../audit/README.md).
+11. [External references and calculations](../audit/Aerodynamics.md), including [Vahora et al., Table 3](https://doi.org/10.2514/6.2018-1277), [NASA CR-197497](https://ntrs.nasa.gov/citations/19950002355) and [Cessna 172R manual, Figure 5-3](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Extract+Cessna+172R+Skyhawk+Information+Manual-Master.PDF&ID=40165981#page=2).
