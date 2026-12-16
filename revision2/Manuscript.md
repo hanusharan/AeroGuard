@@ -1,17 +1,21 @@
-# What does recent flight history tell us about a simulated angle-of-attack crossing?
+# One flight history, three possible futures
+
+## How hidden elevator commands affect five-second forecasts in a longitudinal simulator
 
 Bulusu Hanu Sharan · AeroGuard · 16 December 2026  
-AI-assisted working manuscript for author verification. No peer review or flight validation.
+AI-assisted research draft for author review. Simulation only. No peer review.
 
 ## Abstract
 
-Two random forests estimated whether a simulated aircraft would cross a prescribed aerodynamic boundary within five seconds. One used the current state and controls. The other also used derivatives and summaries of the preceding second. In an exploratory evaluation on six unfamiliar parameter configurations, the temporal model achieved average precision of 0.6093 compared with 0.5008 for the instantaneous model. The paired difference was 0.1085 (95% trajectory bootstrap interval 0.0831 to 0.1370). The advantage in warning time depended on the chosen false-alarm allowance. A separate calculation with identical past observations produced both crossing and non-crossing futures by varying the next elevator command. These results describe how reliably the models rank risk under particular simulated control policies. Whether the forest improves on simple physical forecasts remains unresolved.
+How well can a model predict a crossing of an angle-of-attack boundary when it cannot observe the next control command? We simulated 80 one-second histories and continued each under three elevator commands. In 58 histories, changing the command changed whether the aircraft crossed the boundary within five seconds. When the command stayed fixed, a random forest trained on that condition achieved average precision of 0.998. Across all three equally weighted continuations, it achieved 0.620. Ranking by current absolute angle of attack alone achieved 0.638 on the same pooled sample. The paired difference for the forest minus angle was −0.018 (95% bootstrap interval −0.031 to −0.010). The forest offered no ranking advantage in this small experiment. The comparison isolates a limitation of the data generator. It does not measure operational stall-warning performance.
 
-## 1. Question and prior work
+## 1. Why vary the next command?
 
-How much information does one second of history add to the current simulated state? A rising angle of attack may indicate that a crossing is near. It may also reveal which control sequence the data generator has selected. A classifier can exploit either association.
+An aircraft in a simulation can approach the same angle of attack along exactly the same path and then follow different commands. A classifier that recognizes the beginning of a scripted maneuver may score well if the script usually continues. What happens when that assumption changes?
 
-Rate-sensitive warning predates modern machine learning [1]. Saniat and colleagues studied recurrent stall prediction [2], and Hein and colleagues investigated detection and prevention for gliders [3]. Envelope estimation asks which states can be reached or maintained [4]. Aircraft protection can actively constrain a maneuver, depending on control law [5]. Our classifier makes a forecast under the sampled commands. It neither models a flight-control computer nor evaluates a pilot response, horn, stick shaker or protection law. The simulation represents a generic small fixed-wing configuration without a specified UAV or transport application.
+Earlier AeroGuard experiments found that recent state history improved ranking relative to a forest observing only the current state. They did not show whether a simpler physical forecast would suffice. The present experiment makes the next command the only difference between continuations of a given history. The contribution is a controlled comparison with a known source of ambiguity. We make no claim of priority.
+
+Rate-sensitive warning predates modern machine learning [1]. Saniat and colleagues studied recurrent stall prediction [2], and Hein and colleagues investigated detection and prevention for gliders [3]. Envelope estimation asks which states can be reached or maintained [4]. Aircraft protection can actively constrain a maneuver, depending on control law [5]. Here the forest learns only from continuations that hold the current command. It neither models a flight-control computer nor evaluates a pilot response, horn, stick shaker or protection law. The simulation represents a generic small fixed-wing configuration without a specified UAV or transport application.
 
 ## 2. Simulation and prediction target
 
@@ -26,68 +30,81 @@ Here m is mass, g is gravitational acceleration, T is thrust, D is drag, L is li
 
 The simulator blends a rising lift curve with a declining branch. For each configuration, the code samples 2,000 angles between 0° and 40° and takes the angle of greatest modeled lift coefficient as α*. The default is approximately 16.07°. The label uses |α| > α*. Applying the positive peak to negative angles is a convention. The calculation does not establish a symmetric physical stall boundary.
 
-For a trajectory with first crossing time T₁, the exploratory target is one when t < T₁ ≤ t + 5 s. Eligible rows precede T₁ and have one second of history and five seconds of observed future. A trajectory with no crossing contributes negative rows. The instantaneous forest uses V, α, γ, q, h, elevator, throttle and α* − α. The temporal forest adds five derivatives and ten history summaries. At a fixed α*, the margin duplicates information in α. Across configurations it also reveals information about the boundary.
+## 3. Experiment
 
-## 3. Experimental design
+### Histories and continuations
 
-The original study changed the elevator profiles and the mixture of trajectories between v0.2 and v0.3. It measured the elapsed time from a direction-aligned 8° approach to crossing. This interval depends on the chosen onset and can be shorter than the warning credited to a model that responds to earlier controls.
+We drew initial speed uniformly from 40 to 55 m/s and solved for level trim at 1,000 m using the default aircraft and a fixed density of 1.225 kg/m³. We added an elevator increment drawn uniformly from 0° to 7° and maintained it for one second at trim throttle. All 200 histories stayed within the boundary. The first 120 formed the training sample. The remaining 80 formed the test sample. The generator seed was 20261216.
 
-Phase 4 varied 15 parameters across 23 configurations. In the primary partition, 12 configurations supplied training trajectories, four were held out within the design range (IDH), six lay outside it (OOD), and C00 represented the reference case. The exploratory D2 evaluation used new trajectory draws in those same configurations, with models fit on D0 and thresholds chosen on D0 validation data [7,8]. Training used a 0.05 s stride. Evaluation used the full eligible grid. Reusing the configurations limits the scope of inference.
+At the one-second mark we computed all scores from information available at that instant. We defined a positive outcome as at least one sample with |α| > α* during the next 500 steps. Each test history continued three ways at unchanged throttle.
 
-Average precision (AP) summarizes precision as recall increases over ranked rows. Longer trajectories can contribute more rows. A warning episode starts when the score first exceeds the threshold after an inactive sample or at the start of a trajectory. An episode starting on a negative row counts as false, even if it later overlaps a positive window. Exposure sums the time from first to last eligible row within each trajectory. Rates refer to simulated hours of that exposure.
+- **Hold** kept the current elevator setting.
+- **Return** restored the original trim elevator setting. This did not reset the aircraft state.
+- **Increase** added 3° to the current elevator setting.
 
-A first crossing counts as warned if any eligible positive row exceeds threshold. Lead is the largest time to crossing among those rows. The D2 mean assigns zero to misses, including crossings with no eligible positive row. Recall uses all first crossings. The paired bootstrap resampled trajectories 1,000 times with both models evaluated on the same draws. Intervals condition on the sampled configurations and fitted models.
+We assigned each continuation equal weight to expose sensitivity to the command. No pilot data informed those weights. We recorded the [protocol](Protocol.md) before running this comparison, after examining a [single-history example](run.txt). This is an exploratory study.
+
+### Forecasts
+
+1. **Angle** ranked histories by current |α|.
+2. **Constant rate** estimated α̇ from the last two samples 0.01 s apart. Its score was the largest |α + τ α̇| on the forecast grid minus α*. The maximum occurs at the first or last grid point because the absolute value of a straight line is convex.
+3. **Held controls** integrated the original simulator for five seconds using current commands and exact aircraft parameters. The score was the maximum simulated |α| minus α*. This same integration supplied the hold outcome. Perfect separation in that condition follows by construction.
+4. **Random forest** used 100 trees and a minimum of three observations per leaf. Its inputs were V, α, γ, q, h, throttle, elevator and backward angle rate. It learned from 47 positives among 120 hold continuations. We used the positive-class probability as a ranking score. The seed was 20261216. This small diagnostic forest differs from the earlier 23-feature model.
+
+### Analysis
+
+Average precision (AP) weights precision at each distinct score by the corresponding increase in recall. It measures ranking. It does not tell us how many alarms a pilot would hear. We calculated AP separately by command and then for all 240 outcomes together. The three continuations of each history share a score. We kept tied scores together.
+
+For paired differences we resampled 80 test histories with replacement 2,000 times, carrying their three outcomes and all scores together. We report the 2.5th and 97.5th percentiles using seed 20261217. These intervals condition on the fitted forest, the simulator and the three chosen commands. They exclude variation from retraining. The three comparisons are exploratory.
 
 ## 4. Results
 
-### 4.1 How the dataset shaped the result
+| Continuation | Crossings | Angle AP | Constant rate AP | Held controls AP | Forest AP |
+|---|---:|---:|---:|---:|---:|
+| Hold | 35/80 | 0.9985 | 1.0000 | 1.0000 | 0.9977 |
+| Return | 0/80 | — | — | — | — |
+| Increase | 58/80 | 0.9757 | 0.9702 | 0.9722 | 0.9294 |
+| Equally pooled | 93/240 | 0.6380 | 0.6363 | 0.6371 | 0.6197 |
 
-The median 8°-to-boundary interval increased from 0.54 s to 4.38 s between v0.2 and v0.3. The latter model warned 73 of 76 evaluated events with a median credited lead of 4.72 s among warned events. Those 76 included 57 first crossings and 19 repeat events. Ten additional first crossings fell outside the evaluation window. The reported false-warning rate was 18.8 episodes per simulated hour (95% interval 11.6–26.8) over 1.49 hours [6]. The model warned 46/46 evaluated events in a single-pulse transfer test, yet removing slow approaches from training reduced AP to 0.552 in the exclusion experiment. Neither test isolates an effect of elevator timing from all other changes.
+The return condition had no positives, so AP was undefined. The pooled AP is computed from the pooled ranking. It is not an average of the command-specific AP values. Prevalence also changes across conditions, so the drop in AP alone cannot quantify the effect of hidden intent.
 
-### 4.2 Exploratory first-crossing evaluation
+### How much ambiguity did the commands create?
 
-D2 contained 6,900 simulated trajectories before population selection [7]. Counts in parentheses are crossings with at least one eligible positive row.
+For 58 of 80 histories (72.5%), at least one continuation crossed and at least one did not. Consider one such history. A predictor issuing a single yes-or-no answer must be wrong on at least one of the three continuations. Across all 240 outcomes, even a predictor that knew the majority outcome for every history would make at least 58 errors. Its maximum accuracy would be 182/240 (75.8%). This bound applies to binary decisions under this specific weighting. It is neither an AP ceiling nor a bound on accuracy in flight.
 
-| Group | First crossings (eligible) | Temporal AP | Instantaneous AP | Paired AP difference (95% interval) |
-|---|---:|---:|---:|---:|
-| Seen test split | 102 (78) | 0.7065 | 0.6422 | 0.0643 (0.0297–0.0982) |
-| IDH | 225 (175) | 0.6598 | 0.5596 | 0.1002 (0.0734–0.1247) |
-| OOD | 372 (285) | 0.6093 | 0.5008 | 0.1085 (0.0831–0.1370) |
-| C00 | 65 (51) | 0.7292 | 0.6062 | 0.1230 (0.0745–0.1694) |
+### Did learning improve the pooled ranking?
 
-For OOD, 87 of 372 first crossings had no eligible positive row. Even a perfect classifier on the retained rows could therefore reach only 285/372 (76.6%) recall under this definition.
+| Forest minus comparator | AP difference | Paired 95% interval |
+|---|---:|---:|
+| Angle | −0.0183 | −0.0309 to −0.0096 |
+| Constant rate | −0.0166 | −0.0282 to −0.0083 |
+| Held controls | −0.0174 | −0.0294 to −0.0090 |
 
-At a validation allowance of 30 false episodes per simulated hour, temporal and instantaneous models produced 12.27 and 13.53 on OOD. Recall was 58.87% and 56.45%, respectively (difference 2.42 percentage points, 95% interval 0.47–4.58). Mean lead including misses was 0.679 and 0.534 s (difference 0.145 s, 95% interval 0.085–0.202). At an allowance of 15, the difference was 0.032 s (−0.021 to 0.078). At 60 it was 0.388 s (0.297–0.491), with actual rates of 26.43 and 19.03. Equal validation allowances did not produce equal test burdens.
+All three differences favored simpler scores on this sample. Angle alone requires a single absolute value. Held controls requires 500 integration steps. The forest requires training and evaluation of 100 trees. We measured neither latency nor energy consumption. There is no observed ranking gain here to justify the additional complexity of the forest.
 
-### 4.3 Checks against simpler explanations
+## 5. Relation to earlier AeroGuard results
 
-We re-tabulated the historical replay CSV [9]. Temporal AP exceeded instantaneous AP in all four IDH configurations and all six OOD configurations. Differences ranged from 0.0262 to 0.0409 and 0.0281 to 0.0807, respectively. At the recorded thresholds, temporal recall never exceeded the angle-only rule in those ten configurations. This comparison uses the historical evaluation, which includes already unsafe rows in classification. It cannot establish parity at equal false-warning rates.
+The earlier D2 experiment compared two different forests on continuous trajectories [7,8]. On six unfamiliar configurations the temporal forest achieved AP of 0.6093 versus 0.5008 for the instantaneous forest. Its paired advantage was 0.1085 (95% interval 0.0831 to 0.1370). That result concerns the value of history relative to another learned model. The current experiment changes the training target, features, populations and comparator. It cannot determine whether the original forest beats the simple forecasts.
 
-The separate JSBSim c172p replay counted 30 events across 128 usable test trajectories. Both the transferred forest and the angle rule warned all 30. Their median leads were 1.20 and 0.44 s, with 47.96 and 6.85 false episodes per simulated hour [7]. The extra lead came with a much higher alarm burden. The two simulators share assumptions about scenario design and outcome definition.
+A separate [historical replay](../reports/phase4_recovery_20261201/primary_regenerated.json) illustrates why ranking alone is insufficient. Over 5.277 simulated hours in the unfamiliar group, the temporal forest warned 271 of 276 events and produced 109 false episodes. The angle rule warned 276 of 276 and produced 110 false episodes. Median lead among warned events was 1.50 s for the forest and 0.665 s for the rule. The comparison uses different warned subsets and recorded thresholds. It cannot establish that the forest warned the same events earlier or improved safety.
 
-### 4.4 One history with different futures
+In the JSBSim c172p replay, the transferred forest and angle rule each warned 30 of 30 counted events. The forest produced 47.96 false episodes per simulated hour versus 6.85 for the rule [7]. A second simulator does not establish aerodynamic validity. The [earlier analysis](https://github.com/hanusharan/AeroGuard/blob/54608f7c228384e89bdd3f84744bf37b8346fe2b/revision2/Manuscript.md) documents censoring, repeat events and differences between historical and replayed results. The original raw evidence was incomplete.
 
-We checked two reference forecasts at one simulated state [9]. The first extrapolates α at its backward-difference rate. The second integrates the same equations with throttle and elevator held at their current values. Both use the maximum forecast |α| over the next 500 samples minus α* as a score. Positive scores predict a crossing.
+## 6. Limits and conclusion
 
-The default aircraft began in level trim at 45 m/s and 1,000 m with density 1.225 kg/m³. After one second at trim, α was 0.06850 rad and α* was 0.28044 rad. Both forecasts predicted no crossing. We then varied only the subsequent elevator command while holding throttle fixed.
+The generator uses one aircraft, short histories, an idealized lift curve and abrupt commands. A simulator that systematically misrepresents stall can produce consistent labels and excellent prediction scores. We have no independent measurements here to quantify that error. The model does not resolve flow separation, dynamic stall or uncertainty in real sensors. Flight data with reliable event labels and documented controls would be needed to test transfer.
 
-| Elevator increment (degrees) | Time to first crossing (s), in order |
-|---|---|
-| 0 through 4 | None within five seconds |
-| 5, 6, 7 | 4.63, 3.73, 2.71 |
-| 8, 9, 10 | 1.34, 0.81, 0.66 |
+Training only on holds deliberately exposes the model to a change of policy. Training on a mixture could change the ranking, but it could not distinguish identical histories without additional information. A useful follow-up would compare both training policies on unseen gradual maneuvers, using the original forest and physical scores on the same continuous trajectories. It should report misses, lead and false episodes together at validation-selected operating points.
 
-The 10° example was examined first, then the integer sweep was added. These deliberately chosen steps illustrate ambiguity at a single origin. They provide no estimate of command frequencies or comparative model performance. Any deterministic predictor seeing only this shared history must issue the same forecast for all continuations.
+This study provides no evidence for replacing a stall horn, stick shaker or flight-envelope protection. It tested no pilot response, conflicting alert, timing guarantee or fault condition. Repeatable software output would establish none of these properties.
 
-## 5. Interpretation and evidence limits
+The simplest score ranked the pooled outcomes at least as well as the learned model in this experiment. The clearest result is the count of histories with conflicting outcomes. It shows exactly where an unobserved command changes the answer to a five-second prediction question.
 
-History helped rank simulated rows. A forest could learn the timing of the generator’s commands, changes in the physical state, or both. The existing experiments cannot separate these explanations. The next discriminating test is to hold the past fixed, vary future commands independently and compare all models at a common alarm allowance on unseen control policies. A physical forecast that performs as well would weaken the case for the forest.
+## Contributions and reproducibility
 
-The historical replay reproduced row and event counts but changed some operating points. Across 20 overlapping seed and partition combinations the temporal AP advantage persisted. The IDH lead-time and OOD margin-ablation conclusions became fragile under the project’s own criteria [7]. These combinations are dependent. Missing historical raw files prevent exact reconstruction. No measured flight, wind-tunnel or pilot-response data establish validity outside the simulation.
+The project owner reported initiating AeroGuard and stated on 11 December 2026 that Claude performed the original development work. The historical division of intellectual and writing contributions has not been independently established. ChatGPT designed and ran this exploratory experiment, implemented the analysis, checked the saved scores with a second AP calculation and drafted this text. The owner has yet to verify and defend this revision. No independent replication is claimed.
 
-## Contributions and status
-
-The prior author disclosure states that Bulusu Hanu Sharan initiated the project and reported on 11 December 2026 that Claude performed the development work. The division of design, analysis and writing has not been independently established. ChatGPT prepared this revision, wrote and ran the illustrative checks and re-tabulated the configuration CSV. The earlier model fits and full experiments were not rerun for this revision. The project owner must verify the text and contributions before claiming authorship or submitting it.
+The [build and review record](Review.md) links the test data, code and checks. No historical model was retrained for this paper.
 
 ## Sources
 
