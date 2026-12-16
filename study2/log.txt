@@ -1,0 +1,18 @@
+20261220 False trim max 6.965636224660376e-13
+20261220 True trim max 6.965636224660376e-13
+retained 600 300
+step check False changed 0 of 3600 max peak change rad 2.4104428923893417e-05
+step check True changed 0 of 3600 max peak change rad 2.8097995706466428e-05
+20261221 False trim max 7.115974977758468e-13
+20261221 True trim max 7.115974977758468e-13
+retained 600 300
+step check False changed 0 of 3600 max peak change rad 2.2934785464695517e-05
+step check True changed 0 of 3600 max peak change rad 2.8948395805888927e-05
+20261222 False trim max 7.189354229364752e-13
+20261222 True trim max 7.189354229364752e-13
+retained 600 300
+step check False changed 0 of 3600 max peak change rad 2.3447145856114737e-05
+step check True changed 0 of 3600 max peak change rad 2.7709971658823607e-05
+original discordant 621 of 900
+scaled discordant 510 of 900
+[['original', 0.022218158863206328, np.float64(0.002420467886047836), np.float64(0.0419073339304809), np.int64(2000)], ['scaled', 0.04437651645905216, np.float64(0.02176164195267408), np.float64(0.06654939472784943), np.int64(2000)]]
