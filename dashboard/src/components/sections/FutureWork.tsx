@@ -6,23 +6,23 @@ import { Section, SectionTitle, GlassPanel, SourceNote } from "../ui/Primitives"
 const OPEN = [
   {
     title: "Independent replication",
-    body: "Every result here was produced and checked by the same author and code base. No one else has re-implemented or re-run the study.",
+    body: "An independent team could repeat the study from raw trajectories and test whether the conclusions hold.",
   },
   {
-    title: "Threshold-matched lead-time comparison",
-    body: "Phase 4 compared lead time and recall at each model's own threshold, which confounds model with operating point. A comparison at matched false-warning rates, as done for v0.3 in Items 40–42, is still to be run on the aircraft family.",
+    title: "Prospective alarm rates",
+    body: "The 2.0 matched-rate curves use test outcomes. A prospective experiment should fix alert thresholds before collecting new flights.",
   },
   {
-    title: "Primary experimental reference data",
-    body: "The simulator's lift curve has been compared only with a secondary stall-speed figure and with another simulator's model. Primary sources (wind-tunnel data, flight-manual values) have not been checked.",
+    title: "Aircraft-specific lift data",
+    body: "The paper compares the modeled lift curve with published NACA 2412 measurements. A two-dimensional airfoil cannot establish the stall angle of a whole aircraft.",
   },
   {
     title: "Real flight data",
-    body: "No real aircraft, flight recorder or wind-tunnel data was used at any stage. Whether any of this transfers to real flight is unknown.",
+    body: "The forecasts were evaluated in simulation. Independently labeled flight data would test transfer to real maneuvers.",
   },
   {
     title: "Expert and peer review",
-    body: "The simulator assumptions and the stall-margin definition have not been reviewed by an aerodynamics specialist, and the paper has not been peer-reviewed.",
+    body: "Researchers provided informal feedback. The preprint has not undergone formal peer review.",
   },
 ];
 

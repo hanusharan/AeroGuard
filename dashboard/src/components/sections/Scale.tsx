@@ -13,6 +13,7 @@ const valueRow = "flex h-10 items-center text-4xl font-semibold leading-none";
 export function Scale() {
   return (
     <Section id="scale" bordered={false} className="py-16 sm:py-20">
+      <p className="mb-5 font-mono-tab text-xs uppercase tracking-widest text-(--color-ink-soft)">Original v0.3 dataset · The 2.0 replay covers 6,900 trajectories</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Reveal>
           <GlassPanel className="p-6">

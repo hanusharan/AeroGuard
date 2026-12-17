@@ -65,7 +65,7 @@ export function Phase4() {
   return (
     <Section id="phase4">
       <SectionTitle
-        kicker="10 — Generalisation Study (Phase 4)"
+        kicker="10 — Historical generalisation study (Phase 4)"
         title="Does the warning survive a different aircraft — or a different simulator?"
         lede={`${data.nConfigurations} simulated aircraft configurations varying 15 parameters (including mass, wing area, lift curve, drag, thrust, pitch response and air density), plus a second simulator, JSBSim's community Cessna 172 (c172p) model. The protocol and its pass/fail rules were committed before any of this data existed.`}
       />
