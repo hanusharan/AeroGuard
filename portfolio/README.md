@@ -4,6 +4,8 @@
 
 [Results and code](../study2/README.md) · [Literature review](../study2/Literature.md) · [Contributions](Contributions.md) · [Evidence inventory](../audit/Archive.md)
 
+[Read the preprint](../dashboard/public/research/AeroGuard-2.0-Final.pdf) · [Evidence and analysis](../dashboard/public/research/AeroGuard-2.0-Evidence.zip) · [Code license](../dashboard/public/research/AeroGuard-Code-License.pdf)
+
 ## Can a forecast anticipate a change in the controls?
 
 Imagine observing one second of simulated flight. The elevator has moved and the angle of attack is rising. For the next five seconds the elevator might stay where it is, return to its original setting, or move further. At the instant of prediction all three histories look identical.
@@ -57,6 +59,6 @@ The mixed training policy improved AP in all six seed-by-equation comparisons. Y
 
 ## Research record
 
-The student reports originating AeroGuard. Claude Code performed the original development. ChatGPT designed and executed substantial follow-up work and drafted this portfolio. The exact historical division of work is incomplete. This revision has not received formal peer review. [Full contribution record](Contributions.md)
+Bulusu Hanu Sharan conceived AeroGuard, designed the original methodology, evaluated results and directed the revision. Claude implemented the original software and website and assisted with writing. ChatGPT designed and ran follow-up experiments, analyzed results, prepared figures, drafted the revision and updated the website. [Contributions](Contributions.md)
 
 [Repository guide](../README.md) · [Archive plan](Archive.md) · [Notebook template](Notebook.md)

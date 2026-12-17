@@ -1,18 +1,25 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#05070a" />
-    <meta
-      name="description"
-      content="AeroGuard: physics-informed machine learning for early aircraft stall warning. Research dashboard covering the physics simulator, temporal ML pipeline, and cross-mechanism generalization results."
-    />
-    <title>AeroGuard — Physics-Informed Stall Early Warning Research</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AeroGuard 2.0 — Aircraft stall prediction in simulation</title><meta name="description" content="Bulusu Hanu Sharan compares aircraft stall warning forecasts across 6,900 simulated trajectories. Explore the trade-off between warning time and false alarms.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f3;color:#172a30;font:17px/1.55 Arial,sans-serif}main,nav,footer{width:min(1080px,90%);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #c4cdca}nav strong{font-size:22px;letter-spacing:-1px}a{color:#00685e;text-underline-offset:4px}nav a,footer{font-size:14px}header{padding:64px 0 45px}small{font:600 12px monospace;letter-spacing:1.4px;color:#00685e;text-transform:uppercase}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.07;margin:18px 0}h1{font-size:clamp(41px,6vw,76px);max-width:960px}h2{font-size:clamp(32px,4vw,46px)}p{max-width:760px}header p{font-size:20px}header .row{justify-content:flex-start;margin-top:28px}.cta,button{border:1px solid #00685e;padding:12px 18px;border-radius:6px;font:inherit;font-size:15px;text-decoration:none;color:#00685e;background:transparent;cursor:pointer}.cta,button[aria-pressed=true]{background:#005f55;color:white}section{border-top:1px solid #bccac7;padding:44px 0}.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:4%;align-items:center}figure{margin:0;background:white;border:1px solid #dde3e1;padding:12px;border-radius:8px}img{width:100%}figcaption{font-size:14px;color:#465d60}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:13px 6px;border-bottom:1px solid #cdd7d3}th:first-child,td:first-child{text-align:left}th{font-size:14px}#insight{border-left:3px solid #007367;padding-left:16px}footer{padding:32px 0;border-top:1px solid #bccac7}button{margin:4px 4px 8px 0}summary{cursor:pointer} @media(max-width:740px){.grid{display:block}header,section{padding:28px 0}table,th{font-size:13px}td,th{padding:10px 3px}nav{gap:8px}header p{font-size:17px}}
+</style></head><body><nav><strong>AeroGuard 2.0</strong><div class="row"><a href="#results">Results</a><a href="#paper">Paper &amp; code</a></div></nav>
+<main><header><small>Flight dynamics · Simulation study</small><h1>How early can we warn of an approaching stall?</h1><p>One second of flight history. Five seconds to look ahead. Across 6,900 simulated trajectories, a random forest ranked crossings best in all 23 configurations. Whether it gave earlier warnings depended on how often it could raise a false alarm.</p><div class="row"><a class="cta" href="./research/AeroGuard-2.0-Final.pdf">Read the preprint ↗</a><a href="#results">Compare forecasts ↓</a></div></header>
+<section class="grid"><div><small>01 / The experiment</small><h2>One history, three futures</h2><p>The same aircraft reaches the same state. Add 3° of elevator and the angle of attack crosses the modeled limit after 1.10 seconds. Hold the command and it takes 4.05 seconds. Return to trim and it never crosses within five seconds.</p><p>In <b>58 of 80</b> test histories, the next command changed the outcome.</p></div><figure><img src="./research/fork.png" alt="Angle of attack paths diverge after the forecast. Only two reach the 16.07 degree threshold."><figcaption>Figure 1 · Simulated history 120. Time zero marks the forecast.</figcaption></figure></section>
+<section id="results"><small>02 / Outside the training ranges</small><h2>What changes at the same false alarm rate?</h2><p>Compare the forest with a forecast that holds the current controls fixed. Mean warning time includes zero seconds for missed crossings.</p>
+<button aria-pressed="true" id="val">Fixed thresholds</button><button aria-pressed="false" id="match">Matched rates</button>
+<div aria-live="polite"><table><thead><tr><th>Forecast</th><th>False starts / hour</th><th>Recall</th><th>Mean lead</th></tr></thead><tbody id="rows"><tr><td>Forest</td><td>1.04</td><td>60.2%</td><td>0.440 s</td></tr><tr><td>Held controls</td><td>13.17</td><td>51.4%</td><td>0.547 s</td></tr></tbody></table>
+<p id="insight">At a validation limit of ten false starts per eligible hour, the test rates differed sharply. The forest gave 0.107 s less mean lead (95% interval for the difference −0.273 to 0.050 s).</p></div>
+<p>Within the design range, at the original thresholds, the simple angle rule warned of 152 of 179 events with 4.51 false starts per eligible hour. The forest warned of 151 with 29.49, gaining 1.225 seconds of mean lead.</p></section>
+<section><small>03 / Limits</small><h2>A crossing is a simulation outcome</h2><p>The threshold comes from a modeled lift curve. On a new gradual maneuver, the mixed forest assigned a mean probability of 30.5% under the original pitch equation. The observed crossing frequency was 59.3%. Flight performance and operational safety remain unverified.</p></section>
+<section id="paper"><small>04 / Research record</small><h2>Paper and supporting data</h2><p>Bulusu Hanu Sharan · December 2026 · Preprint</p><p>Evaluating Machine Learning for Early Aircraft Stall Prediction in Simulation</p>
+<p><a href="./research/AeroGuard-2.0-Final.pdf">Paper (PDF)</a> · <a href="./research/AeroGuard-2.0-Evidence.zip">Analysis and data (ZIP)</a> · <a href="./research/AeroGuard-Code-License.pdf">Code license</a> · <a href="https://github.com/hanusharan/AeroGuard/tree/6740c1026f3c36c26cdc836f15c8e28abb7e976d">Research code</a></p>
+<details><summary>Author contributions and AI assistance</summary><p>Bulusu Hanu Sharan conceived AeroGuard, designed the original methodology, evaluated results and directed the revision. Claude implemented the original software and website and assisted with writing. ChatGPT designed and ran follow-up experiments, analyzed results, prepared figures, drafted the revision and updated the website.</p></details></section></main>
+<footer>Bulusu Hanu Sharan<a href="https://doi.org/10.5281/zenodo.22724022">Original study ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id), initial=el('rows').innerHTML, note=el('insight').textContent;
+for(const key of ['val','match']) el(key).onclick=()=>{
+const matched=key==='match';
+el('val').setAttribute('aria-pressed',String(!matched));el('match').setAttribute('aria-pressed',String(matched));
+el('rows').innerHTML=matched?'<tr><td>Forest</td><td>10.00</td><td>78.8%</td><td>1.174 s</td></tr><tr><td>Held controls</td><td>10.00</td><td>47.9%</td><td>0.427 s</td></tr>':initial;
+el('insight').textContent=matched?'At ten false starts per eligible hour, the forest gained 0.747 s of mean lead (paired 95% interval 0.346 to 0.997 s). Matching used test outcomes and interpolation. These rates cannot be assumed on a new flight.':note;
+};
+</script></body></html>

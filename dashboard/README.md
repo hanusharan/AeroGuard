@@ -1,3 +1,9 @@
+# AeroGuard 2.0 website
+
+The static landing page in index.html presents the December 2026 preprint. The interactive comparison uses Table 4 and Figure 3. The paper, supplement, figure and code license are in public/research. Run npm ci and npm run build from this directory. The earlier React dashboard source remains in src for historical reference.
+
+## Earlier dashboard documentation
+
 # AeroGuard Dashboard
 
 The public-facing presentation site for the AeroGuard research project. This is a
