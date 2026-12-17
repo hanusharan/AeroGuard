@@ -12,6 +12,7 @@ const STAGES = [
   { label: "v1.0 Research Record", detail: "190/190 tests at the time, frozen, packaged, DOI" },
   { label: "Reproduction & Baselines", detail: "v0.3 evaluation reproduced; compared with instantaneous and angle-of-attack baselines" },
   { label: "Generalisation Study", detail: "23 simulated aircraft and the JSBSim c172p; pre-specified pass/fail rules" },
+  { label: "AeroGuard 2.0", detail: "First crossings, matched false alarm rates, probability calibration and alternative control inputs" },
 ];
 
 export function Timeline() {

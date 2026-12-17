@@ -27,10 +27,22 @@ export function KeyResults() {
     <Section id="results">
       <SectionTitle
         kicker="05 — Key Results"
-        title="From an imminent-event detector to a multi-second early warning."
-        lede="v0.3 introduced a re-timed control-input regime producing a genuine multi-second stall precursor. The same model family, features, and evaluation methodology as v0.2 — only the underlying precursor changed."
+        title="Does better ranking mean earlier warning?"
+        lede="AeroGuard 2.0 counts the first crossing of a modeled angle-of-attack threshold. Each miss contributes zero seconds to mean lead."
       />
-
+      <Reveal>
+        <GlassPanel raised className="mb-6 p-6 sm:p-8">
+          <h3 className="text-xl font-semibold text-(--color-ink)">Beyond the training ranges</h3>
+          <p className="mt-3 text-sm leading-relaxed text-(--color-ink-soft)">In six unfamiliar configurations the forest achieved average precision of 0.628 versus 0.337 for fixed-control integration. At the original validation thresholds, its mean lead advantage was 0.078 s (95% interval −0.134 to 0.278 s).</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            <div><div className="font-mono-tab text-3xl text-(--color-ink)">−0.107 s</div><p className="mt-2 text-sm text-(--color-ink-soft)">With a validation limit of ten false starts per hour, the forest produced 1.04 on test flights and integration produced 13.17. The forest gave less mean lead.</p></div>
+            <div><div className="font-mono-tab text-3xl text-(--color-signal)">+0.747 s</div><p className="mt-2 text-sm text-(--color-ink-soft)">Matching both rates at ten on the test sample reversed the difference (95% interval 0.346 to 0.997 s). This retrospective comparison depends on knowing the test outcomes.</p></div>
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-(--color-ink-soft)">Within the design range, the angle rule warned of 152 of 179 crossings at 4.51 false starts per hour. The forest warned of 151 at 29.49 and gained 1.225 s of mean lead. In a separate gradual maneuver test, the mixed forest predicted 30.5% risk on average while 59.3% crossed under the original pitch law.</p>
+        </GlassPanel>
+      </Reveal>
+      <h3 className="mb-4 mt-10 text-xl font-semibold text-(--color-ink)">Original v0.3 results · warned events only for median lead</h3>
+      <p className="mb-6 text-sm text-(--color-ink-soft)">The historical evaluation below includes repeat crossings. Its median excludes misses, so it measures a different quantity from the 2.0 mean.</p>
       <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         <Reveal>
           <GlassPanel raised className="p-6 sm:p-8">

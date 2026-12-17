@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { HeroTrajectory } from "../HeroTrajectory";
 import { Pill } from "../ui/Primitives";
-import { FULL_REPORT } from "../../lib/links";
+import { PAPER_PDF } from "../../lib/links";
 
 export function Hero() {
   return (
@@ -16,7 +16,7 @@ export function Hero() {
           transition={{ duration: 0.6 }}
           className="flex justify-center"
         >
-          <Pill tone="neutral">Simulation Research · v1.1</Pill>
+          <Pill tone="neutral">Simulation Research · v2.0</Pill>
         </motion.div>
 
         <motion.h1
@@ -34,7 +34,7 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto mt-6 max-w-2xl text-xl font-medium text-(--color-ink) sm:text-2xl"
         >
-          Physics-informed machine learning for early aircraft stall warning.
+          Evaluating machine learning for early aircraft stall prediction in simulation.
         </motion.p>
 
         <motion.div
@@ -48,14 +48,14 @@ export function Hero() {
               Research question
             </span>
             <p className="mt-4 text-lg leading-relaxed font-medium text-(--color-ink) sm:text-xl">
-              Can a temporal ML model detect a physically meaningful approach-to-stall precursor{" "}
-              <em className="not-italic text-(--color-signal)">seconds</em> before the stall
-              boundary — and transfer that warning to a structurally different control mechanism?
+              Can a model warn of a crossing in the next <em className="not-italic text-(--color-signal)">five seconds</em>
+              when the next control input is unknown?
+
             </p>
             <p className="mt-4 text-sm leading-relaxed text-(--color-ink-soft)">
-              Answered end to end inside this repository: a 2D longitudinal flight-dynamics
-              simulator, three versioned trajectory datasets, and a temporal early-warning model
-              evaluated once on a held-out, trajectory-level TEST split.
+              Across 6,900 simulated trajectories, a random forest ranked crossings best in all 23 configurations.
+              Earlier warnings came with a trade-off. In some tests a simple angle rule caught more events with fewer false alarms.
+
             </p>
           </div>
         </motion.div>
@@ -73,13 +73,14 @@ export function Hero() {
             Explore the Research
           </a>
           <a
-            href={FULL_REPORT}
+            href={PAPER_PDF}
             target="_blank"
             rel="noreferrer"
             className="rounded-full border border-(--color-line-strong) bg-white/[0.03] px-6 py-3 font-mono-tab text-[12px] font-semibold uppercase tracking-[0.14em] text-(--color-ink) transition-colors hover:border-(--color-signal)/50 hover:text-(--color-signal)"
           >
-            Read the Full Research Report
+            Read the 2.0 paper
           </a>
+          <a href={PAPER_PDF} download="AeroGuard-2.0-Final.pdf" className="rounded-full border border-(--color-signal)/40 px-6 py-3 font-mono-tab text-[12px] uppercase tracking-[0.14em] text-(--color-signal)">Download PDF</a>
         </motion.div>
 
         <motion.p
