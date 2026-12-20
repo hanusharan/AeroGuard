@@ -1,5 +1,7 @@
 # Author Statement
 
+> **Historical version 1.0 statement.** The December 2026 preprint revision has a separate [AeroGuard 2.0 contribution record](https://github.com/hanusharan/AeroGuard/blob/de227b2d031018ac3f0d038998166b6cde94fa09/portfolio/Contributions.md), including the additional AI assistance used for the follow-up experiments and revision. The text below is preserved as a historical record rather than a new author declaration.
+
 **Project:** AeroGuard — Physics-Informed Machine Learning for Early Aircraft Stall Warning  
 **Author:** Bulusu Hanu Sharan  
 **Repository:** https://github.com/hanusharan/AeroGuard  
